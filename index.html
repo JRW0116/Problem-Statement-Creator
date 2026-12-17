@@ -29,15 +29,15 @@ button.secondary{background:transparent;border-color:var(--qip-control-line);col
 <label for="location">1. Where is the issue being seen?</label>
 <p class="hint" id="location-hint">Identify the process, product, location, or step where you observe the issue.</p>
 <textarea id="location" name="location" aria-describedby="location-hint" required maxlength="4000" placeholder="Example: Final inspection on assembly line 2"></textarea>
-<label for="symptoms">2. What are the visible symptoms of the problem?</label>
-<p class="hint" id="symptoms-hint">Describe observable evidence, such as defects, delays, errors, or variation.</p>
-<textarea id="symptoms" name="symptoms" aria-describedby="symptoms-hint" required maxlength="4000" placeholder="Example: Scratches are visible on the front panel of 12 of the last 100 units inspected"></textarea>
-<label for="problem">3. What is the problem?</label>
-<p class="hint" id="problem-hint">State what is wrong or how the current condition differs from the expected condition.</p>
-<textarea id="problem" name="problem" aria-describedby="problem-hint" required maxlength="4000" placeholder="Example: Finished units are failing the cosmetic acceptance standard"></textarea>
-<label for="not-seen">4. Where is the problem not seen?</label>
+<label for="not-seen">2. Where is the problem not seen?</label>
 <p class="hint" id="not-seen-hint">Identify comparable locations, products, processes, or conditions where the problem is absent. Leave blank if this is not yet known.</p>
 <textarea id="not-seen" name="notSeen" aria-describedby="not-seen-hint" maxlength="4000" placeholder="Example: No scratches are seen on units from assembly line 1"></textarea>
+<label for="symptoms">3. What are the visible symptoms of the problem?</label>
+<p class="hint" id="symptoms-hint">Describe observable evidence, such as defects, delays, errors, or variation.</p>
+<textarea id="symptoms" name="symptoms" aria-describedby="symptoms-hint" required maxlength="4000" placeholder="Example: Scratches are visible on the front panel of 12 of the last 100 units inspected"></textarea>
+<label for="problem">4. What is the problem?</label>
+<p class="hint" id="problem-hint">State what is wrong or how the current condition differs from the expected condition.</p>
+<textarea id="problem" name="problem" aria-describedby="problem-hint" required maxlength="4000" placeholder="Example: Finished units are failing the cosmetic acceptance standard"></textarea>
 <div class="actions"><button type="submit">Generate statement</button><button class="secondary" type="button" id="reset">Clear fields</button></div>
 </form>
 <section class="card" aria-labelledby="result-heading">
@@ -73,9 +73,9 @@ document.getElementById('problem-form').addEventListener('submit', event => {
     return;
   }
   fields.statement.value = 'Where the issue is seen: ' + fields.location.value.trim() +
+    '\n\nWhere the problem is not seen: ' + (fields['not-seen'].value.trim() || 'Not yet known.') +
     '\n\nVisible symptoms: ' + fields.symptoms.value.trim() +
-    '\n\nProblem: ' + fields.problem.value.trim() +
-    '\n\nWhere the problem is not seen: ' + (fields['not-seen'].value.trim() || 'Not yet known.');
+    '\n\nProblem: ' + fields.problem.value.trim();
   save();
   status.textContent = 'Statement generated. Review and edit it before sharing.';
   fields.statement.focus();
