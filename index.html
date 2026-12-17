@@ -16,6 +16,7 @@ textarea{display:block;width:100%;min-height:108px;background:var(--qip-control)
 textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--qip-mint);outline-offset:3px}
 button{font:inherit;font-weight:650;padding:12px 18px;min-height:44px;border-radius:6px;border:1px solid var(--qip-mint);background:var(--qip-mint);color:#07100a;cursor:pointer;box-shadow:none}button:hover{filter:brightness(1.08)}
 button.secondary{background:transparent;border-color:var(--qip-control-line);color:#d6e9dc}.actions{display:flex;flex-wrap:wrap;gap:12px}#statement{min-height:170px;margin-bottom:16px}#status{min-height:1.6em;color:var(--qip-mint)}small{font-size:.9rem}.storage{color:var(--qip-muted)}
+.accumulated{margin:0}.accumulated dt{font-weight:650;color:var(--qip-mint);margin-top:20px}.accumulated dd{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}@media print{.accumulated dt{color:black}}
 @media(max-width:700px){main{padding:20px}.brand{font-size:18px}.card{padding:20px}.actions button{flex:1 1 auto}}
 @media print{body,main{background:white;color:black}header a,form,.actions,#status,.storage{display:none}.card{border:0;padding:0;background:white;color:black;box-shadow:none}textarea{border:0;background:white;color:black}header p{color:black}}
 </style>
@@ -47,6 +48,15 @@ button.secondary{background:transparent;border-color:var(--qip-control-line);col
 <div class="actions"><button type="button" id="copy">Copy statement</button><button type="button" id="print" class="secondary">Print / Save PDF</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
+<section class="card" aria-labelledby="accumulated-heading">
+<h2 id="accumulated-heading">Accumulated responses</h2>
+<dl class="accumulated">
+<dt>What is wrong</dt><dd id="summary-problem"></dd>
+<dt>Where do we see it</dt><dd id="summary-location"></dd>
+<dt>Where do we not see it</dt><dd id="summary-not-seen"></dd>
+<dt>How do we know it</dt><dd id="summary-symptoms"></dd>
+</dl>
+</section>
 <p class="storage"><small>Drafts are saved in this browser when storage is available. Shared database saving is not connected yet.</small></p>
 </main>
 <script>
@@ -55,7 +65,13 @@ const ids = ['location', 'symptoms', 'problem', 'not-seen', 'statement'];
 const fields = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 const storageKey = 'qip-problem-statement-v1';
 const status = document.getElementById('status');
+function updateSummary() {
+  for (const id of ['problem', 'location', 'not-seen', 'symptoms']) {
+    document.getElementById('summary-' + id).textContent = fields[id].value.trim() || 'Not yet provided.';
+  }
+}
 function save() {
+  updateSummary();
   try { localStorage.setItem(storageKey, JSON.stringify(Object.fromEntries(ids.map(id => [id, fields[id].value])))); }
   catch { status.textContent = 'Browser storage is unavailable. Copy your statement before leaving.'; }
 }
@@ -65,6 +81,7 @@ try {
     for (const id of ids) if (typeof draft[id] === 'string') fields[id].value = draft[id].slice(0, fields[id].maxLength);
   }
 } catch { status.textContent = 'The saved draft could not be restored.'; }
+updateSummary();
 ids.forEach(id => fields[id].addEventListener('input', save));
 document.getElementById('problem-form').addEventListener('submit', event => {
   event.preventDefault();
