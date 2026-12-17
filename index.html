@@ -17,6 +17,7 @@ textarea:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid va
 button{font:inherit;font-weight:650;padding:12px 18px;min-height:44px;border-radius:6px;border:1px solid var(--qip-mint);background:var(--qip-mint);color:#07100a;cursor:pointer;box-shadow:none}button:hover{filter:brightness(1.08)}
 button.secondary{background:transparent;border-color:var(--qip-control-line);color:#d6e9dc}.actions{display:flex;flex-wrap:wrap;gap:12px}#statement{min-height:170px;margin-bottom:16px}#status{min-height:1.6em;color:var(--qip-mint)}small{font-size:.9rem}.storage{color:var(--qip-muted)}
 .accumulated{margin:0}.accumulated dt{font-weight:650;color:var(--qip-mint);margin-top:20px}.accumulated dd{margin:6px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}@media print{.accumulated dt{color:black}}
+input{display:block;width:100%;background:var(--qip-control);color:var(--qip-text);border:1px solid var(--qip-control-line);border-radius:6px;padding:12px;font:inherit;margin-bottom:26px}input:focus-visible{outline:3px solid var(--qip-mint);outline-offset:3px}
 @media(max-width:700px){main{padding:20px}.brand{font-size:18px}.card{padding:20px}.actions button{flex:1 1 auto}}
 @media print{body,main{background:white;color:black}header a,form,.actions,#status,.storage{display:none}.card{border:0;padding:0;background:white;color:black;box-shadow:none}textarea{border:0;background:white;color:black}header p{color:black}}
 </style>
@@ -27,6 +28,8 @@ button.secondary{background:transparent;border-color:var(--qip-control-line);col
 <h1>Problem Statement Generator</h1>
 <p>Describe what you can observe. Build a clear problem statement before exploring causes or solutions.</p></header>
 <form class="card" id="problem-form">
+<label for="company">Company name (required)</label>
+<input id="company" name="company" type="text" autocomplete="organization" required maxlength="200" placeholder="Enter your company name">
 <label for="location">1. Where is the issue being seen?</label>
 <p class="hint" id="location-hint">Identify the process, product, location, or step where you observe the issue.</p>
 <textarea id="location" name="location" aria-describedby="location-hint" required maxlength="4000" placeholder="Example: Final inspection on assembly line 2"></textarea>
@@ -61,7 +64,7 @@ button.secondary{background:transparent;border-color:var(--qip-control-line);col
 </main>
 <script>
 'use strict';
-const ids = ['location', 'symptoms', 'problem', 'not-seen', 'statement'];
+const ids = ['company', 'location', 'symptoms', 'problem', 'not-seen', 'statement'];
 const fields = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 const storageKey = 'qip-problem-statement-v1';
 const status = document.getElementById('status');
@@ -85,11 +88,11 @@ updateSummary();
 ids.forEach(id => fields[id].addEventListener('input', save));
 document.getElementById('problem-form').addEventListener('submit', event => {
   event.preventDefault();
-  if (['location','symptoms','problem'].some(id => !fields[id].value.trim())) {
-    status.textContent = 'Please complete all three fields.';
+  if (['company','location','symptoms','problem'].some(id => !fields[id].value.trim())) {
+    status.textContent = 'Please enter a company name and complete the three required problem fields.';
     return;
   }
-  fields.statement.value = 'Where the issue is seen: ' + fields.location.value.trim() +
+  fields.statement.value = 'Company: ' + fields.company.value.trim() + '\n\nWhere the issue is seen: ' + fields.location.value.trim() +
     '\n\nWhere the problem is not seen: ' + (fields['not-seen'].value.trim() || 'Not yet known.') +
     '\n\nVisible symptoms: ' + fields.symptoms.value.trim() +
     '\n\nProblem: ' + fields.problem.value.trim();
@@ -104,8 +107,8 @@ document.getElementById('copy').addEventListener('click', async () => {
 });
 document.getElementById('print').addEventListener('click', () => window.print());
 document.getElementById('reset').addEventListener('click', () => {
-  if (!window.confirm('Clear all four fields and the generated statement?')) return;
-  ids.forEach(id => { fields[id].value = ''; }); save(); status.textContent = 'Fields cleared.'; fields.location.focus();
+  if (!window.confirm('Clear the company name, all problem fields, and the generated statement?')) return;
+  ids.forEach(id => { fields[id].value = ''; }); save(); status.textContent = 'Fields cleared.'; fields.company.focus();
 });
 </script>
 </body>
