@@ -35,12 +35,15 @@ button.secondary{background:transparent;border-color:var(--qip-control-line);col
 <label for="problem">3. What is the problem?</label>
 <p class="hint" id="problem-hint">State what is wrong or how the current condition differs from the expected condition.</p>
 <textarea id="problem" name="problem" aria-describedby="problem-hint" required maxlength="4000" placeholder="Example: Finished units are failing the cosmetic acceptance standard"></textarea>
+<label for="not-seen">4. Where is the problem not seen?</label>
+<p class="hint" id="not-seen-hint">Identify comparable locations, products, processes, or conditions where the problem is absent. Leave blank if this is not yet known.</p>
+<textarea id="not-seen" name="notSeen" aria-describedby="not-seen-hint" maxlength="4000" placeholder="Example: No scratches are seen on units from assembly line 1"></textarea>
 <div class="actions"><button type="submit">Generate statement</button><button class="secondary" type="button" id="reset">Clear fields</button></div>
 </form>
 <section class="card" aria-labelledby="result-heading">
 <h2 id="result-heading">Your problem statement</h2>
 <label for="statement">Review and edit your statement</label>
-<textarea id="statement" maxlength="16000" placeholder="Complete the three fields, then select Generate statement."></textarea>
+<textarea id="statement" maxlength="16000" placeholder="Complete the fields, then select Generate statement."></textarea>
 <div class="actions"><button type="button" id="copy">Copy statement</button><button type="button" id="print" class="secondary">Print / Save PDF</button></div>
 <p id="status" role="status" aria-live="polite"></p>
 </section>
@@ -48,7 +51,7 @@ button.secondary{background:transparent;border-color:var(--qip-control-line);col
 </main>
 <script>
 'use strict';
-const ids = ['location', 'symptoms', 'problem', 'statement'];
+const ids = ['location', 'symptoms', 'problem', 'not-seen', 'statement'];
 const fields = Object.fromEntries(ids.map(id => [id, document.getElementById(id)]));
 const storageKey = 'qip-problem-statement-v1';
 const status = document.getElementById('status');
@@ -71,7 +74,8 @@ document.getElementById('problem-form').addEventListener('submit', event => {
   }
   fields.statement.value = 'Where the issue is seen: ' + fields.location.value.trim() +
     '\n\nVisible symptoms: ' + fields.symptoms.value.trim() +
-    '\n\nProblem: ' + fields.problem.value.trim();
+    '\n\nProblem: ' + fields.problem.value.trim() +
+    '\n\nWhere the problem is not seen: ' + (fields['not-seen'].value.trim() || 'Not yet known.');
   save();
   status.textContent = 'Statement generated. Review and edit it before sharing.';
   fields.statement.focus();
@@ -83,7 +87,7 @@ document.getElementById('copy').addEventListener('click', async () => {
 });
 document.getElementById('print').addEventListener('click', () => window.print());
 document.getElementById('reset').addEventListener('click', () => {
-  if (!window.confirm('Clear the three fields and the generated statement?')) return;
+  if (!window.confirm('Clear all four fields and the generated statement?')) return;
   ids.forEach(id => { fields[id].value = ''; }); save(); status.textContent = 'Fields cleared.'; fields.location.focus();
 });
 </script>
